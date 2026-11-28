@@ -3001,8 +3001,8 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches){
 <div id="cat" hidden aria-label="קטלוג הציוד">
   <div class="cat-wrap">
     <div class="cat-top">
-      <button class="cat-mark" id="catHome" aria-label="חזרה לכדור">מדריך <em>המכשירים</em></button>
-      <button class="cat-tolink" id="catSphere">חזרה לכדור</button>
+      <button class="cat-mark" id="catHome" aria-label="חזרה למסך הפתיחה">מדריך <em>המכשירים</em></button>
+      <button class="cat-tolink" id="catSphere" aria-label="חיפוש מכשיר"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>חיפוש</button>
     </div>
 
     <section class="cat-list">
@@ -3011,8 +3011,8 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches){
           <h1>מאגר מכשירים</h1>
           <p id="catCount"></p>
         </div>
-        <div class="cat-search"><input id="catQ" type="search" placeholder="חפש מכשיר, ציוד או קטגוריה..." autocomplete="off" aria-label="חיפוש מכשיר, ציוד או קטגוריה"></div>
       </div>
+      <div class="cat-search"><input id="catQ" type="search" placeholder="חיפוש: מקיטה, רמקול, מצלמה..." autocomplete="off" aria-label="חיפוש מכשיר, ציוד או קטגוריה"></div>
       
       <div class="cat-filters">
         <div class="cat-chips" id="catCats" role="group" aria-label="סינון לפי קטגוריה"></div>
@@ -3098,7 +3098,7 @@ function renderGrid(){
     var d = o.dev, n = images(d).length, has360 = (d.angles || []).length > 1 || !!(window.__SPIN || {})[d.id];
     return '<button class="ccard" style="--k:' + (k++) + '" data-id="' + esc(d.id) + '">' +
       '<div class="cimg"><img alt="" loading="lazy" decoding="async" src="' + ((window.__cover && window.__cover(d)) || (window.__TH && window.__TH[d.img]) || d.img) + '">' + (has360 ? '<span class="badge360">360°</span>' : '') + '</div>' +
-      '<div class="cmeta"><span class="cname">' + esc(d.name) + '</span><span class="csub">' + esc(o.cat.name) + ' · ' + esc(o.type.name) + '</span>' +
+      '<div class="cmeta"><span class="cname">' + esc(d.name) + '</span><span class="csub">' + esc(o.type.name) + '</span>' +
       '<span class="cstat"><span>' + d.parts.length + ' חלקים</span><span>' + n + ' תמונות</span></span></div></button>';
   }).join("");
 }
@@ -3147,7 +3147,11 @@ function openDevice(id, push){
   if (spinOn){ var vi360 = views.findIndex(function(v){ return v.mode === "360"; }); if (vi360 > 0) views.unshift(views.splice(vi360, 1)[0]); }
   var SMD = (window.__SIMPLE || {})[d.id] || {}, SMP = SMD.parts || {};
   var simple = "";
-  var AB = (window.__ABOUT || {})[d.id]; if (AB) simple += '<div class="dev-sec dev-about"><h2>מה המכשיר עושה</h2><p>' + esc(AB.t) + '</p>' + (AB.ex ? '<p class="ab-ex"><b>לדוגמה:</b> ' + esc(AB.ex) + '</p>' : '') + '</div>';
+  var AB = (window.__ABOUT || {})[d.id];
+  var head = '<header class="dev-head"><div class="dev-kicker">' + esc(o.cat.name) + ' · ' + esc(o.type.name) + '</div><h1>' + esc(d.name) + '</h1>' +
+    (AB ? '<p class="dh-what">' + esc(AB.t) + '</p>' + (AB.ex ? '<p class="ab-ex"><b>לדוגמה:</b> ' + esc(AB.ex) + '</p>' : '') : '') + '</header>';
+  var pi = ALL.indexOf(o), pv = ALL[(pi - 1 + ALL.length) % ALL.length], nx = ALL[(pi + 1) % ALL.length];
+  var pn = '<nav class="dev-pn" aria-label="מעבר בין מכשירים"><button data-id="' + esc(pv.dev.id) + '"><small>→ הקודם</small><b>' + esc(pv.dev.name) + '</b></button><button data-id="' + esc(nx.dev.id) + '"><small>הבא ←</small><b>' + esc(nx.dev.name) + '</b></button></nav>';
   if (SMD.flow && SMD.flow.length) simple += '<div class="dev-sec sm-flow"><h2>איך זה עובד – בקצרה</h2><ol class="sm-chain">' + SMD.flow.map(function(f, i){ return '<li><span class="sm-n">' + (i + 1) + '</span><b>' + esc(f.t) + '</b><small>' + esc(f.d) + '</small></li>'; }).join('') + '</ol></div>';
   if (SMD.xray && SMD.xray.length) simple += '<div class="dev-sec sm-xray"><h2>מה רואים בשיקוף</h2><ul>' + SMD.xray.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="sm-legend"><span class="lg-b">כחול = מתכת</span><span class="lg-o">כתום = חומר אורגני (פלסטיק, גומי, נוזלים)</span><span class="lg-g">ירוק = שילוב</span></p></div>';
   var deck = "";
@@ -3182,7 +3186,7 @@ function openDevice(id, push){
       '<b><em class="pn">' + ('0' + (i + 1)).slice(-2) + '</em>' + esc(p.name) + '</b><span class="chev"></span></button><div class="body"><div><dl>' + rows + '</dl></div></div></div>';
   }).join("");
   dev.innerHTML =
-    '<button class="dev-back" id="devBack">→ חזרה למאגר</button>' +
+    '<button class="dev-back" id="devBack">→ כל המכשירים</button>' + head +
     '<div class="dev-grid">' +
       '<div class="dev-stage">' +
         '<div class="dev-main" id="devMain"><img id="devImg" alt="' + esc(d.name) + '" src="' + imgs[0].src + '">' +
@@ -3206,8 +3210,6 @@ function openDevice(id, push){
         }).join("") + '</div>' +
       '</div>' +
       '<div class="dev-info">' +
-        '<div class="dev-kicker">' + esc(o.cat.name) + ' · ' + esc(o.type.name) + '</div>' +
-        '<h1>' + esc(d.name) + '</h1>' +
         '<p class="dev-note">' + (d.imgSource ? '<a href="' + esc(d.imgSource) + '" target="_blank" rel="noopener">' + esc(d.manufacturer || "") + '</a>' : esc(d.manufacturer || "")) + '</p>' +
         '<div class="dev-actions">' +
           '<button class="btn-p" id="devOpen"' + (CUTD ? ' hidden' : '') + '>פירוק אינטראקטיבי</button>' +
@@ -3219,13 +3221,14 @@ function openDevice(id, push){
         '<div class="dev-sec"><h2>' + d.parts.length + ' חלקים</h2>' + parts + '</div>' +
         xray + specs +
       '</div>' +
-    '</div>';
+    '</div>' + pn;
   dev._imgs = imgs;
   mainImg = document.getElementById("devImg");
   if (window.__xray) window.__xray.init(d);
   cat.classList.add("cat-device");
   cat.scrollTop = 0;
   wireDevice();
+  dev.querySelectorAll(".dev-pn button").forEach(function(b){ b.onclick = function(){ ctCloseSheet(); openDevice(b.dataset.id, true); }; });
   if (CUTD) { setMode("cut"); wireCut(); }
   if (spinOn) setMode("360");
 }
@@ -3461,7 +3464,7 @@ function toSphere(){
   if (window.__showSphere) window.__showSphere();
 }
 document.getElementById("catHome").onclick = toSphere;
-document.getElementById("catSphere").onclick = toSphere;
+document.getElementById("catSphere").onclick = function(){ if (cur){ ctCloseSheet(); backToList(); } setTimeout(function(){ qIn.focus(); qIn.select(); }, 60); };
 addEventListener("keydown", function(e){
   if (e.key !== "Escape" || cat.hidden) return;
   if (cat.classList.contains("cat-device")) backToList(); else toSphere();
@@ -4499,4 +4502,30 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !dlg.hidden) close(
 ["pidCam", "pidGal"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) run(f); e.target.value = ""; }));
 </script>
 
+<style id="ux-v2">
+/* ux-v2: חיפוש דביק, כותרת+הסבר למעלה, מפרט כטבלה, הקודם/הבא */
+.cat-list .cat-search{background:#0a1220;border-radius:14px;padding:0 !important;position:sticky !important;top:calc(86px + env(safe-area-inset-top,0px));z-index:4;width:100% !important;max-width:720px;margin:4px auto 14px !important}
+.cat-list .cat-search input{background:rgba(10,18,32,.97) !important;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cat-tolink svg{flex:none}
+.dev-head{margin:6px 0 16px;max-width:900px}
+.dev-head h1{margin:0 0 10px;font-family:var(--pt-head,inherit);font-weight:800;letter-spacing:-.02em;font-size:clamp(28px,5vw,48px);line-height:1.08;text-wrap:balance}
+.dev-head .dev-kicker{margin-bottom:6px}
+.dh-what{margin:0 0 10px;font-size:17px;line-height:1.7;color:#e6edf7}
+.dev-head .ab-ex{margin:0;font-size:15px;line-height:1.6;color:#cfd8e6;background:rgba(34,211,238,.07);border-inline-start:3px solid #22d3ee;padding:.55em .9em;border-radius:8px}
+.dev-grid{padding-top:4px !important}
+.spec-t{grid-template-columns:1fr !important;gap:0 !important;border:1px solid rgba(148,197,255,.16);border-radius:12px;overflow:hidden}
+.spec-t div{display:grid;grid-template-columns:minmax(96px,38%) 1fr;gap:12px;align-items:baseline;padding:9px 14px !important;border:0 !important;border-radius:0 !important;background:transparent !important;border-bottom:1px solid rgba(148,197,255,.09) !important}
+.spec-t div:last-child{border-bottom:0 !important}
+.spec-t div:nth-child(odd){background:rgba(14,22,38,.65) !important}
+#dev .spec-t dt,#cat .spec-t dt{font-size:13.5px !important;letter-spacing:0 !important;color:#9fb6d3 !important;margin:0 !important;font-family:inherit !important;text-transform:none !important}
+.spec-t dd{font-size:15px}
+.dev-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:28px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+#dev .dev-pn button{padding:12px 14px !important;border:1px solid rgba(148,197,255,.22) !important;background:rgba(14,22,38,.75) !important;border-radius:14px !important}
+.dev-pn button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid rgba(148,197,255,.2);background:rgba(14,22,38,.7);color:#fff}
+.dev-pn button:last-child{align-items:flex-end;text-align:end}
+.dev-pn small{font-size:12.5px;color:#22d3ee}
+.dev-pn b{font-weight:600;font-size:14.5px;line-height:1.35}
+.dev-pn button:hover,.dev-pn button:focus-visible{border-color:#22d3ee;outline:none}
+@media (max-width:700px){ .dev-main{aspect-ratio:5/4 !important} .vt-head span{display:none} }
+</style>
 </body></html>
