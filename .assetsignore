@@ -1,0 +1,6 @@
+.git
+.assetsignore
+wrangler.jsonc
+vercel.json
+README.md
+node_modules
